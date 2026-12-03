@@ -78,18 +78,11 @@ public class TicTacToe {
 
             //Checking the current game state after executing a valid move.
             int result = isGameFinished();
-            if (
-                result == PLAYER_O || 
-                result == PLAYER_X || 
-                result == DRAW){
+            if (result != UNDECIDED){
                 updateTitle();
-
                 //Marking the game as finished if a player has won or the game ends in a draw.
                 gameOver = true;
-            }
-
-            if (isGameFinished() == UNDECIDED){
-                //switch to the opponent's turn.
+            }else{
                 currentPlayer = getOpponent(currentPlayer); 
             }
 
@@ -142,7 +135,8 @@ public class TicTacToe {
                 - If no player has won and all nine moves have been played, return DRAW.
                 - Otherwise, return UNDECIDED because the game is still in progress.
             */
-
+            //Initiating winningPosision as null to store the cell combination if a possile win is detected
+            winningPositions = null;
 
             // Storing all 8 possible winning combinations (3 rows, 3 columns and 2 diagonals).
             int[][] winningCombinations = {
@@ -221,6 +215,7 @@ public class TicTacToe {
     public int getOpponent(int player) { 
     		return -player; 
     	}
+
 
     /** start a new game */
     public void newGame() {
