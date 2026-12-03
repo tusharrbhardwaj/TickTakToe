@@ -17,6 +17,15 @@ public class TicTacToe {
     public static final int PLAYER_X = 1;
     public static final int PLAYER_O = -1;
     public static final int EMPTY = 0;
+    static final int[][] winningCombinations = {   {0, 1, 2}, 
+                                                    {3, 4, 5}, 
+                                                    {6, 7, 8},
+                                                    {0, 3, 6}, 
+                                                    {1, 4, 7}, 
+                                                    {2, 5, 8},
+                                                    {0, 4, 8}, 
+                                                    {2, 4, 6}
+                                                };
     public static final int DRAW = 2;
     public static final int UNDECIDED = 3;
     private final int[] board = new int[9];
@@ -96,8 +105,21 @@ public class TicTacToe {
                 currentPlayer = getOpponent(currentPlayer);
             }
 
-            updateTitle(); // Update Title to update the displayed name for the player
-            return true;
+            if (isGameFinished() == UNDECIDED){
+                //switch to the opponent's turn.
+                currentPlayer = getOpponent(currentPlayer); 
+            }
+
+            updateTitle(); //Update Title to update the displayed name for the player
+
+            if (!gameOver && computerEnabled && currentPlayer == PLAYER_O) {
+             int computer_move = computer.bestMove(this);
+             if (computer_move != -1) {
+             makeMove(computer_move);
+    }
+     }     return true;
+
+            
         }
 
         return false;
@@ -115,91 +137,41 @@ public class TicTacToe {
      * And in the Project Description provided this method is not intended to be
      * static, hence we changed this method to non-static by removing the keyword.
      */
-    public int isGameFinished() {
+   public int isGameFinished() {
 
-        // Task 2b: Implement game-ending conditions and detect the winner or a draw.
+    // Task 2b: Implement game-ending conditions and detect the winner or a draw.
 
-        /*
-         * Description of important variables and methods that might come in handy while
-         * writing code for Task 2b!
-         * 
-         * 1. PLAYER_X : A constant variable representing the X player (value = 1).
-         * If the sum of three cells in a winning line is 3,
-         * it means that the X player has won.
-         * 
-         * 2. PLAYER_O : A constant variable representing the O player (value = -1).
-         * If the sum of three cells in a winning line is -3,
-         * it means that the O player has won.
-         * 
-         * 3. DRAW : A constant variable representing a draw (value = 2).
-         * Used when all nine cells are occupied and neither player has won.
-         * 
-         * 4. UNDECIDED : A constant variable representing an unfinished game (value =
-         * 3).
-         * Returned when no player has won and empty cells are still available.
-         * 
-         * 5. movesPlayed : Keeps track of the total number of valid moves made.
-         * Can be used to determine whether the board is completely filled.
-         * 
-         * Implementation logic:
-         * - First, check all possible winning lines on the board.
-         * - Calculate the sum of the three cell values in each winning line.
-         * - If the sum is 3, PLAYER_X has won.
-         * - If the sum is -3, PLAYER_O has won.
-         * - If no player has won and all nine moves have been played, return DRAW.
-         * - Otherwise, return UNDECIDED because the game is still in progress.
-         */
-        // Initiating winningPosision as null to store the cell combination if a possile
-        // win is detected
-        winningPositions = null;
+    // Resetting winning positions before checking the board.
+    winningPositions = null;
 
-        // Storing all 8 possible winning combinations (3 rows, 3 columns and 2
-        // diagonals).
-        int[][] winningCombinations = {
-                { 0, 1, 2 },
-                { 3, 4, 5 },
-                { 6, 7, 8 },
-                { 0, 3, 6 },
-                { 1, 4, 7 },
-                { 2, 5, 8 },
-                { 0, 4, 8 },
-                { 2, 4, 6 }
-        };
+    // Iterating through each possible winning combination.
+    for (int[] each_combo : winningCombinations) {
+        int sum = 0;
 
-        // Iterating through each possible winning combination to determine if a player
-        // has won.
-        for (int[] each_combo : winningCombinations) {
-            int sum = 0; // Calculating the sum of the three cell values in the current winning
-                         // combination.
-
-            for (int each_cell : each_combo) {
-                sum += board[each_cell];
-            }
-
-            // Checking the sum to identify whether PLAYER_X or PLAYER_O has won.
-            if (sum == 3) {
-                // Saving the winning cell postion to make red line over it
-                winningPositions = each_combo;
-                return PLAYER_X;
-            } else if (sum == -3) {
-                // Saving the winning cell postion to make red line over it
-                winningPositions = each_combo;
-                return PLAYER_O;
-            }
-        }
-        ;
-
-        // If no winning combination exists and all 9 moves have been played, the game
-        // ends in a draw.
-        if (movesPlayed == 9) {
-            winningPositions = null;
-            return DRAW;
+        // Calculating the sum of the three cell values.
+        for (int each_cell : each_combo) {
+            sum += board[each_cell];
         }
 
-        // If neither player has won and the board is not full, the game remains
-        // undecided.
-        return UNDECIDED;
+        // Checking whether either player has won.
+        if (sum == 3) {
+            winningPositions = each_combo;
+            return PLAYER_X;
+        } else if (sum == -3) {
+            winningPositions = each_combo;
+            return PLAYER_O;
+        }
     }
+
+    // Checking whether all nine moves have been played.
+    if (movesPlayed == 9) {
+        winningPositions = null;
+        return DRAW;
+    }
+
+    // The game is still in progress.
+    return UNDECIDED;
+}
 
     /**
      * save a game state
