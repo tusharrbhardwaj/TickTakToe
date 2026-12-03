@@ -27,6 +27,9 @@ public class TicTacToe {
     private final Board view;
     private final ComputerPlayer computer = new ComputerPlayer();
 
+    // To make the game Visually appealing we Decided to draw a red line towards the made combination
+    private int[] winningPositions;         // To save the winning Positions
+
     /** 
      * Realize a move
      */
@@ -74,17 +77,21 @@ public class TicTacToe {
             movesPlayed += 1;
 
             //Checking the current game state after executing a valid move.
+            int result = isGameFinished();
             if (
-                isGameFinished() == PLAYER_O || 
-                isGameFinished() == PLAYER_X || 
-                isGameFinished() == DRAW){
+                result == PLAYER_O || 
+                result == PLAYER_X || 
+                result == DRAW){
                 updateTitle();
 
                 //Marking the game as finished if a player has won or the game ends in a draw.
                 gameOver = true;
             }
-            //switch to the opponent's turn.
-            currentPlayer = getOpponent(currentPlayer); 
+
+            if (isGameFinished() == UNDECIDED){
+                //switch to the opponent's turn.
+                currentPlayer = getOpponent(currentPlayer); 
+            }
 
             updateTitle(); //Update Title to update the displayed name for the player
             return true;
@@ -106,7 +113,7 @@ public class TicTacToe {
     public int isGameFinished() { 
 
         // Task 2b: Implement game-ending conditions and detect the winner or a draw.
-        
+
     		/*
                 Description of important variables and methods that might come in handy while writing code for Task 2b!
 
@@ -159,16 +166,21 @@ public class TicTacToe {
                 
                 // Checking the sum to identify whether PLAYER_X or PLAYER_O has won.
                 if (sum == 3){
+                    //Saving the winning cell postion to make red line over it
+                    winningPositions = each_combo;
                     return PLAYER_X;
                 }else if(sum == -3){
+                    //Saving the winning cell postion to make red line over it
+                    winningPositions = each_combo;
                     return  PLAYER_O;
                 }
             };
 
             // If no winning combination exists and all 9 moves have been played, the game ends in a draw.
             if(movesPlayed == 9){
-                    return DRAW;
-                }
+                winningPositions = null;
+                return DRAW;
+            }
 
             // If neither player has won and the board is not full, the game remains undecided.
     		return UNDECIDED;
@@ -216,6 +228,7 @@ public class TicTacToe {
         currentPlayer = PLAYER_X;
         movesPlayed = 0;
         gameOver = false;
+        winningPositions = null;        // To prevent the game to carry on last winning cells to not draw any line
         view.clear();
         updateTitle();
     }
