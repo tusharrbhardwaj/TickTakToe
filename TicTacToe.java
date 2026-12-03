@@ -17,6 +17,15 @@ public class TicTacToe {
     public static final int PLAYER_X = 1;
     public static final int PLAYER_O = -1;
     public static final int EMPTY = 0;
+    static final int[][] winningCombinations = {   {0, 1, 2}, 
+                                                    {3, 4, 5}, 
+                                                    {6, 7, 8},
+                                                    {0, 3, 6}, 
+                                                    {1, 4, 7}, 
+                                                    {2, 5, 8},
+                                                    {0, 4, 8}, 
+                                                    {2, 4, 6}
+                                                };
     public static final int DRAW = 2;
     public static final int UNDECIDED = 3;
     private final int[] board = new int[9];
@@ -144,17 +153,7 @@ public class TicTacToe {
             */
 
 
-            // Storing all 8 possible winning combinations (3 rows, 3 columns and 2 diagonals).
-            int[][] winningCombinations = {
-                            {0, 1, 2},
-                            {3, 4, 5},
-                            {6, 7, 8},
-                            {0, 3, 6},
-                            {1, 4, 7},
-                            {2, 5, 8},
-                            {0, 4, 8},
-                            {2, 4, 6}
-                        };
+            
                     
             // Iterating through each possible winning combination to determine if a player has won.
             for (int [] each_combo : winningCombinations){

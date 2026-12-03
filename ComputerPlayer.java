@@ -9,6 +9,13 @@ public class ComputerPlayer {
      */
     public int winInOneMove(TicTacToe game, int player) {
         // TODO Task 3
+        int square = 0;
+        while (square<9){
+            if (game.getCell(square)==0){
+                for(winningCombinations = true;){}
+            }
+        square++;
+        }
         return -1;
     }
 
