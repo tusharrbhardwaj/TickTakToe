@@ -1,14 +1,15 @@
 import java.awt.*;
 import javax.swing.*;
 import javax.swing.border.*;
-/** 
- * Represents the game board GUI as a 3x3 grid of buttons 
+
+/**
+ * Represents the game board GUI as a 3x3 grid of buttons
  * and handles button clicks to execute game moves
  */
 public class Board extends JFrame {
-    
-	// constants 
-	private final CellButton[] cells = new CellButton[9];
+
+    // constants
+    private final CellButton[] cells = new CellButton[9];
     private final TicTacToe game;
     private final JLabel status = new JLabel("X's turn", SwingConstants.CENTER);
     private final JLabel modeLabel = new JLabel("TWO PLAYERS", SwingConstants.CENTER);
@@ -19,38 +20,46 @@ public class Board extends JFrame {
     private final Color xColor = new Color(122, 184, 0);
     private final Color oColor = new Color(251, 191, 36);
 
-    
+    // To Mark the winning combination on the board
+    private JPanel grid;
+
     /**
      * Mark a position (cell) with a player (X or O)
      */
     public void setCell(int position, int player) {
-        // TASK 1 : Mark a specific cell on the game board with the symbol of the current player (X or O).
+        // TASK 1 : Mark a specific cell on the game board with the symbol of the
+        // current player (X or O).
 
         /*
-            Description of important methods and variables that might come in handy while writing code for Task !
-
-            1. cells : A 9-element array
-                        To determine the current cell on which the player clicked, we can use array traversing (cells[position]) 
-                        as we got "position" as the parameter to this method.
-
-            2. Player variables : PLAYER_O & PLAYER_X (As defined in TicTacToe.java by profesor)
-                        We use the same variable (TicTacToe.PLAYER_O) to avoid redundency of variables.
-
-            3. setLabel : method of the button class used to set the label of a field button
-                        We accessed button through cells (decsribed in 1) to change their label according to player using conditional statements.
-        */
-        if (player == TicTacToe.PLAYER_O){
+         * Description of important methods and variables that might come in handy while
+         * writing code for Task !
+         * 
+         * 1. cells : A 9-element array
+         * To determine the current cell on which the player clicked, we can use array
+         * traversing (cells[position])
+         * as we got "position" as the parameter to this method.
+         * 
+         * 2. Player variables : PLAYER_O & PLAYER_X (As defined in TicTacToe.java by
+         * profesor)
+         * We use the same variable (TicTacToe.PLAYER_O) to avoid redundency of
+         * variables.
+         * 
+         * 3. setLabel : method of the button class used to set the label of a field
+         * button
+         * We accessed button through cells (decsribed in 1) to change their label
+         * according to player using conditional statements.
+         */
+        if (player == TicTacToe.PLAYER_O) {
             cells[position].setLabel("O");
-        }
-        else if (player == TicTacToe.PLAYER_X){
+        } else if (player == TicTacToe.PLAYER_X) {
             cells[position].setLabel(("X"));
         }
     }
-    
+
     /******************************************************/
     /***** No changes necessary from this point onward ****/
     /******************************************************/
-    
+
     /** Constructor */
     public Board(TicTacToe game) {
         super("Tic Tac Toe");
@@ -75,7 +84,20 @@ public class Board extends JFrame {
         header.add(status);
         root.add(header, BorderLayout.NORTH);
 
-        JPanel grid = new JPanel(new GridLayout(3, 3, 10, 10));
+        // Creating the game grid and overriding paintChildren() to draw the winning line
+        // after all cell buttons have been rendered, ensuring that the line appears on top.
+        grid = new JPanel(new GridLayout(3, 3, 10, 10)) {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            protected void paintChildren(Graphics g) {
+                // Calling the original method first to render all child components (cell buttons).
+                super.paintChildren(g);
+
+                // The winning line is drawn afterwards so that it remains visible above the buttons.
+                drawWinningLine(g);
+            }
+        };
         grid.setBackground(background);
         for (int i = 0; i < cells.length; i++) {
             final int position = i;
@@ -105,6 +127,11 @@ public class Board extends JFrame {
         load.addActionListener(e -> chooseFile(true));
         controls.add(restart);
         controls.add(mode);
+        
+        //Adding save & load button to displaye player
+        controls.add(save);
+        controls.add(load);
+        
         root.add(controls, BorderLayout.SOUTH);
         setMinimumSize(new Dimension(380, 500));
         setSize(490, 610);
@@ -135,10 +162,14 @@ public class Board extends JFrame {
         JFileChooser chooser = new JFileChooser();
         chooser.setSelectedFile(new java.io.File("game.txt"));
         int answer = loading ? chooser.showOpenDialog(this) : chooser.showSaveDialog(this);
-        if (answer != JFileChooser.APPROVE_OPTION) return;
+        if (answer != JFileChooser.APPROVE_OPTION)
+            return;
         try {
             String path = chooser.getSelectedFile().getPath();
-            if (loading) game.loadGame(path); else game.saveGame(path);
+            if (loading)
+                game.loadGame(path);
+            else
+                game.saveGame(path);
         } catch (java.io.IOException ex) {
             System.out.println("File operation failed: " + ex.getMessage());
         }
@@ -146,14 +177,73 @@ public class Board extends JFrame {
 
     /** clear the field */
     public void clear() {
-        for (CellButton cell : cells) cell.setLabel("");
+        for (CellButton cell : cells)
+            cell.setLabel("");
+
+        // Clearing all cell labels and repainting the grid to remove any previous winning line.
+        grid.repaint();
     }
-    
+
     /** just a small adapter */
     private static final long serialVersionUID = 1L;
+
     private static class CellButton extends JButton {
         private static final long serialVersionUID = 1L;
-		CellButton() { super(""); }
-        public void setLabel(String label) { setText(label); }
+
+        CellButton() {
+            super("");
+        }
+
+        public void setLabel(String label) {
+            setText(label);
+        }
+    }
+
+    // Method to refresh the game grid whenever the winning positions are updated.
+    // This triggers paintChildren() again, allowing the winning line to be displayed.
+
+    public void repaintWinningLine() {
+        grid.repaint();
+    }
+
+    // Task 2: Additional Feature - Visually highlight the winning combination.
+
+    // This method retrieves the winning cell positions from TicTacToe.java
+    // and draws a red line connecting the centres of the first and last winning cells.
+
+    private void drawWinningLine(Graphics g) {
+        int[] positions = game.getWinningPositions();
+
+        if (positions == null) {
+            return;
+        }
+
+        Graphics2D g2d = (Graphics2D) g.create();
+
+        g2d.setRenderingHint(
+                RenderingHints.KEY_ANTIALIASING,
+                RenderingHints.VALUE_ANTIALIAS_ON);
+
+        // Setting the line colour and thickness, including rounded edges.
+        g2d.setColor(Color.RED);
+        g2d.setStroke(new BasicStroke(7, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+
+
+        // Getting the dimensions and coordinates of the first and last winning cells.
+        Rectangle first = cells[positions[0]].getBounds();
+        Rectangle last = cells[positions[2]].getBounds();
+
+
+        // Calculating the centre coordinates of the first & last winning cell.
+        int x1 = first.x + first.width / 2;
+        int y1 = first.y + first.height / 2;
+        int x2 = last.x + last.width / 2;
+        int y2 = last.y + last.height / 2;
+
+        // Drawing a straight line between the centres of the two cells.
+        g2d.drawLine(x1, y1, x2, y2);
+
+        // Releasing the copied graphics context after drawing is completed.
+        g2d.dispose();
     }
 }
