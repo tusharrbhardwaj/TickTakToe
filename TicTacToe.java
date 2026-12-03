@@ -36,6 +36,7 @@ public class TicTacToe {
     private final Board view;
     private final ComputerPlayer computer = new ComputerPlayer();
     private final ComputerTurnTimer computer_timer = new ComputerTurnTimer();
+    private final AdaptiveDifficulty difficulty = new AdaptiveDifficulty();
 
     // To make the game Visually appealing we Decided to draw a red line towards the
     // made combination
@@ -105,6 +106,9 @@ public class TicTacToe {
                 // Marking the game as finished if a player has won or the game ends in a draw.
                 gameOver = true;
 
+                if (computerEnabled) {
+                difficulty.recordResult(result);
+                }
                 // Refreshing the board to display the winning line.
                 view.repaintWinningLine();
 
@@ -131,7 +135,7 @@ public class TicTacToe {
     private void playComputerTurn() {
     if (!gameOver && computerEnabled && currentPlayer == PLAYER_O) {
         computer_timer.start(() -> {
-            int computer_move = computer.bestMove(this);
+            int computer_move = difficulty.chooseMove(this, computer);
             if (computer_move != -1) {
                 makeMove(computer_move);
             }
@@ -304,7 +308,9 @@ public class TicTacToe {
 
     /** update the string above the fields */
     private void updateTitle() {
-        String mode = computerEnabled ? "Human vs computer" : "Two players";
+        String mode = computerEnabled
+        ? "Human vs computer (" + difficulty.getLabel() + ")"
+        : "Two players";
         String state = gameOver ? isGameFinished() == DRAW ? "The game is a draw."
                 : (isGameFinished() == PLAYER_X ? "X" : "O") + " wins!"
                 : (currentPlayer == PLAYER_X ? "X's turn" : "O's turn");
