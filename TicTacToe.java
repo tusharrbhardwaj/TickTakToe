@@ -35,6 +35,7 @@ public class TicTacToe {
     private boolean computerEnabled;
     private final Board view;
     private final ComputerPlayer computer = new ComputerPlayer();
+    private final ComputerTurnTimer computer_timer = new ComputerTurnTimer();
 
     // To make the game Visually appealing we Decided to draw a red line towards the
     // made combination
@@ -82,6 +83,11 @@ public class TicTacToe {
          * 
          */
 
+        // Ignore clicks while O is waiting to play.
+        if (computer_timer.isWaiting()) {
+        return false;
+}
+
         // checking whether the game has already ended and whether the selected cell is
         // empty and also if the position lies within grid range
         if (!gameOver && position >= 0 && position <= 8 && board[position] == EMPTY) {
@@ -110,12 +116,8 @@ public class TicTacToe {
             // Updating the displayed game status.
             updateTitle();
 
-            if (!gameOver && computerEnabled && currentPlayer == PLAYER_O) {
-                int computer_move = computer.bestMove(this);
-                if (computer_move != -1) {
-                    makeMove(computer_move);
-                }
-            }
+            playComputerTurn();
+
             return true;
 
         }
@@ -123,6 +125,19 @@ public class TicTacToe {
         return false;
     }
 
+    /*
+      Schedules the computer's move after a short delay when it's O's turn.
+     */
+    private void playComputerTurn() {
+    if (!gameOver && computerEnabled && currentPlayer == PLAYER_O) {
+        computer_timer.start(() -> {
+            int computer_move = computer.bestMove(this);
+            if (computer_move != -1) {
+                makeMove(computer_move);
+            }
+         });
+     }
+    }
     /**
      * check game over
      */
@@ -189,7 +204,7 @@ public class TicTacToe {
         // The loaded board is copied into the existing board array, after which
         // the game variables and graphical interface are restored.
         int[] loadedBoard = TicTacToeFileIO.load(filename);
-
+        computer_timer.cancel();
         // Syntax used : System.arraycopy(source, sourcePosition, destination,
         // destinationPosition, length);
         System.arraycopy(loadedBoard, 0, board, 0, 9);
@@ -234,6 +249,7 @@ public class TicTacToe {
 
         view.repaintWinningLine();
         updateTitle();
+        playComputerTurn();
     }
 
     /******************************************************/
@@ -270,6 +286,7 @@ public class TicTacToe {
 
     /** start a new game */
     public void newGame() {
+        computer_timer.cancel();
         java.util.Arrays.fill(board, EMPTY);
         currentPlayer = PLAYER_X;
         movesPlayed = 0;
