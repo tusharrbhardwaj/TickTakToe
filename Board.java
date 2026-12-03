@@ -13,12 +13,17 @@ public class Board extends JFrame {
     private final TicTacToe game;
     private final JLabel status = new JLabel("X's turn", SwingConstants.CENTER);
     private final JLabel modeLabel = new JLabel("TWO PLAYERS", SwingConstants.CENTER);
-    private final Color background = new Color(15, 23, 42);
-    private final Color surface = new Color(30, 41, 59);
-    private final Color border = new Color(51, 65, 85);
-    private final Color muted = new Color(148, 163, 184);
-    private final Color xColor = new Color(122, 184, 0);
-    private final Color oColor = new Color(251, 191, 36);
+
+    // Changing color theme to make it look more pretty and stand out
+    private final Color background = new Color(7, 28, 24); // Deep emerald
+    private final Color surface = new Color(16, 53, 43); // Dark green cells
+    private final Color border = new Color(28, 73, 59); // Emerald borders
+    private final Color muted = new Color(142, 214, 179); // Soft mint
+    private final Color xColor = new Color(214, 185, 120); // Champagne gold
+    private final Color oColor = new Color(142, 214, 179); // Mint green
+
+    private final Color headingColor = new Color(245, 235, 209); // Warm ivory
+    private final Color accent = new Color(214, 185, 120); // Gold accent
 
     // To Mark the winning combination on the board
     private JPanel grid;
@@ -50,8 +55,11 @@ public class Board extends JFrame {
          * according to player using conditional statements.
          */
         if (player == TicTacToe.PLAYER_O) {
+            // Setting oColor which was unused
+            cells[position].setForeground(oColor);
             cells[position].setLabel("O");
         } else if (player == TicTacToe.PLAYER_X) {
+            cells[position].setForeground(xColor);
             cells[position].setLabel(("X"));
         }
     }
@@ -73,7 +81,10 @@ public class Board extends JFrame {
         JPanel header = new JPanel(new GridLayout(3, 1, 0, 5));
         header.setOpaque(false);
         JLabel heading = new JLabel("TIC TAC TOE", SwingConstants.CENTER);
-        heading.setForeground(Color.WHITE);
+        
+        //Changing to new color theme
+        heading.setForeground(headingColor);
+
         heading.setFont(new Font("SansSerif", Font.BOLD, 29));
         modeLabel.setForeground(muted);
         modeLabel.setFont(new Font("SansSerif", Font.BOLD, 11));
@@ -84,17 +95,21 @@ public class Board extends JFrame {
         header.add(status);
         root.add(header, BorderLayout.NORTH);
 
-        // Creating the game grid and overriding paintChildren() to draw the winning line
-        // after all cell buttons have been rendered, ensuring that the line appears on top.
+        // Creating the game grid and overriding paintChildren() to draw the winning
+        // line
+        // after all cell buttons have been rendered, ensuring that the line appears on
+        // top.
         grid = new JPanel(new GridLayout(3, 3, 10, 10)) {
             private static final long serialVersionUID = 1L;
 
             @Override
             protected void paintChildren(Graphics g) {
-                // Calling the original method first to render all child components (cell buttons).
+                // Calling the original method first to render all child components (cell
+                // buttons).
                 super.paintChildren(g);
 
-                // The winning line is drawn afterwards so that it remains visible above the buttons.
+                // The winning line is drawn afterwards so that it remains visible above the
+                // buttons.
                 drawWinningLine(g);
             }
         };
@@ -127,11 +142,11 @@ public class Board extends JFrame {
         load.addActionListener(e -> chooseFile(true));
         controls.add(restart);
         controls.add(mode);
-        
-        //Adding save & load button to displaye player
+
+        // Adding save & load button to displaye player
         controls.add(save);
         controls.add(load);
-        
+
         root.add(controls, BorderLayout.SOUTH);
         setMinimumSize(new Dimension(380, 500));
         setSize(490, 610);
@@ -142,8 +157,11 @@ public class Board extends JFrame {
     private JButton control(String title) {
         JButton button = new JButton(title);
         button.setFont(new Font("SansSerif", Font.BOLD, 13));
-        button.setForeground(Color.WHITE);
-        button.setBackground(new Color(51, 65, 85));
+        
+        //setting colors as of new theme for the buttons
+        button.setForeground(headingColor);
+        button.setBackground(new Color(28, 73, 59));
+
         button.setOpaque(true);
         button.setFocusPainted(false);
         button.setBorder(new EmptyBorder(13, 8, 13, 8));
@@ -180,7 +198,8 @@ public class Board extends JFrame {
         for (CellButton cell : cells)
             cell.setLabel("");
 
-        // Clearing all cell labels and repainting the grid to remove any previous winning line.
+        // Clearing all cell labels and repainting the grid to remove any previous
+        // winning line.
         grid.repaint();
     }
 
@@ -200,7 +219,8 @@ public class Board extends JFrame {
     }
 
     // Method to refresh the game grid whenever the winning positions are updated.
-    // This triggers paintChildren() again, allowing the winning line to be displayed.
+    // This triggers paintChildren() again, allowing the winning line to be
+    // displayed.
 
     public void repaintWinningLine() {
         grid.repaint();
@@ -209,7 +229,8 @@ public class Board extends JFrame {
     // Task 2: Additional Feature - Visually highlight the winning combination.
 
     // This method retrieves the winning cell positions from TicTacToe.java
-    // and draws a red line connecting the centres of the first and last winning cells.
+    // and draws a red line connecting the centres of the first and last winning
+    // cells.
 
     private void drawWinningLine(Graphics g) {
         int[] positions = game.getWinningPositions();
@@ -224,15 +245,13 @@ public class Board extends JFrame {
                 RenderingHints.KEY_ANTIALIASING,
                 RenderingHints.VALUE_ANTIALIAS_ON);
 
-        // Setting the line colour and thickness, including rounded edges.
-        g2d.setColor(Color.RED);
+        // Setting the line colour and thickness, including rounded edges as of new color theme.
+        g2d.setColor(accent);
         g2d.setStroke(new BasicStroke(7, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-
 
         // Getting the dimensions and coordinates of the first and last winning cells.
         Rectangle first = cells[positions[0]].getBounds();
         Rectangle last = cells[positions[2]].getBounds();
-
 
         // Calculating the centre coordinates of the first & last winning cell.
         int x1 = first.x + first.width / 2;
