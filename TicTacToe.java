@@ -17,15 +17,15 @@ public class TicTacToe {
     public static final int PLAYER_X = 1;
     public static final int PLAYER_O = -1;
     public static final int EMPTY = 0;
-    static final int[][] winningCombinations = {   {0, 1, 2}, 
-                                                    {3, 4, 5}, 
-                                                    {6, 7, 8},
-                                                    {0, 3, 6}, 
-                                                    {1, 4, 7}, 
-                                                    {2, 5, 8},
-                                                    {0, 4, 8}, 
-                                                    {2, 4, 6}
-                                                };
+    static final int[][] winningCombinations = { { 0, 1, 2 },
+            { 3, 4, 5 },
+            { 6, 7, 8 },
+            { 0, 3, 6 },
+            { 1, 4, 7 },
+            { 2, 5, 8 },
+            { 0, 4, 8 },
+            { 2, 4, 6 }
+    };
     public static final int DRAW = 2;
     public static final int UNDECIDED = 3;
     private final int[] board = new int[9];
@@ -92,34 +92,32 @@ public class TicTacToe {
             movesPlayed += 1;
 
             // Checking the current game state after executing a valid move.
+            // Checking the current game state after executing a valid move.
             int result = isGameFinished();
+
             if (result != UNDECIDED) {
-                // To Draw/Clear a winning line on the board
-                view.repaintWinningLine();
-
-                updateTitle();
-
                 // Marking the game as finished if a player has won or the game ends in a draw.
                 gameOver = true;
+
+                // Refreshing the board to display the winning line.
+                view.repaintWinningLine();
+
             } else {
+                // Switching to the opponent's turn only if the game is still in progress.
                 currentPlayer = getOpponent(currentPlayer);
             }
 
-            if (isGameFinished() == UNDECIDED){
-                //switch to the opponent's turn.
-                currentPlayer = getOpponent(currentPlayer); 
-            }
-
-            updateTitle(); //Update Title to update the displayed name for the player
+            // Updating the displayed game status.
+            updateTitle();
 
             if (!gameOver && computerEnabled && currentPlayer == PLAYER_O) {
-             int computer_move = computer.bestMove(this);
-             if (computer_move != -1) {
-             makeMove(computer_move);
-    }
-     }     return true;
+                int computer_move = computer.bestMove(this);
+                if (computer_move != -1) {
+                    makeMove(computer_move);
+                }
+            }
+            return true;
 
-            
         }
 
         return false;
@@ -137,41 +135,41 @@ public class TicTacToe {
      * And in the Project Description provided this method is not intended to be
      * static, hence we changed this method to non-static by removing the keyword.
      */
-   public int isGameFinished() {
+    public int isGameFinished() {
 
-    // Task 2b: Implement game-ending conditions and detect the winner or a draw.
+        // Task 2b: Implement game-ending conditions and detect the winner or a draw.
 
-    // Resetting winning positions before checking the board.
-    winningPositions = null;
-
-    // Iterating through each possible winning combination.
-    for (int[] each_combo : winningCombinations) {
-        int sum = 0;
-
-        // Calculating the sum of the three cell values.
-        for (int each_cell : each_combo) {
-            sum += board[each_cell];
-        }
-
-        // Checking whether either player has won.
-        if (sum == 3) {
-            winningPositions = each_combo;
-            return PLAYER_X;
-        } else if (sum == -3) {
-            winningPositions = each_combo;
-            return PLAYER_O;
-        }
-    }
-
-    // Checking whether all nine moves have been played.
-    if (movesPlayed == 9) {
+        // Resetting winning positions before checking the board.
         winningPositions = null;
-        return DRAW;
-    }
 
-    // The game is still in progress.
-    return UNDECIDED;
-}
+        // Iterating through each possible winning combination.
+        for (int[] each_combo : winningCombinations) {
+            int sum = 0;
+
+            // Calculating the sum of the three cell values.
+            for (int each_cell : each_combo) {
+                sum += board[each_cell];
+            }
+
+            // Checking whether either player has won.
+            if (sum == 3) {
+                winningPositions = each_combo;
+                return PLAYER_X;
+            } else if (sum == -3) {
+                winningPositions = each_combo;
+                return PLAYER_O;
+            }
+        }
+
+        // Checking whether all nine moves have been played.
+        if (movesPlayed == 9) {
+            winningPositions = null;
+            return DRAW;
+        }
+
+        // The game is still in progress.
+        return UNDECIDED;
+    }
 
     /**
      * save a game state
@@ -212,11 +210,12 @@ public class TicTacToe {
 
         movesPlayed = moves_X + moves_O;
 
-        // Determining whose turn it is based on the number of moves made by each player.
+        // Determining whose turn it is based on the number of moves made by each
+        // player.
         // X starts, so X plays when both players have made an equal number of moves.
-        if (moves_X == moves_O){
+        if (moves_X == moves_O) {
             currentPlayer = PLAYER_X;
-        }else{
+        } else {
             currentPlayer = PLAYER_O;
         }
 
