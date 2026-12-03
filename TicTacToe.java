@@ -31,7 +31,7 @@ public class TicTacToe {
      * Realize a move
      */
     public boolean makeMove(int position) {
-        // Task 2: Implement Condition to make a move on the board
+        // Task 2a: Implement Condition to make a move on the board
 
         /*
             Description of important variables and methods that might come in handy while writing code for Task 2a!
@@ -63,6 +63,8 @@ public class TicTacToe {
 
         */
 
+        
+
         //checking whether the game has already ended and whether the selected cell is empty and also if the position lies within grid range
         if(!gameOver && position >=0 && position <=8 && board[position] == EMPTY){
 
@@ -71,13 +73,23 @@ public class TicTacToe {
             view.setCell(position, currentPlayer);      //Updating GUI array 
             movesPlayed += 1;
 
+            //Checking the current game state after executing a valid move.
+            if (
+                isGameFinished() == PLAYER_O || 
+                isGameFinished() == PLAYER_X || 
+                isGameFinished() == DRAW){
+                updateTitle();
+
+                //Marking the game as finished if a player has won or the game ends in a draw.
+                gameOver = true;
+            }
             //switch to the opponent's turn.
             currentPlayer = getOpponent(currentPlayer); 
 
             updateTitle(); //Update Title to update the displayed name for the player
-            isGameFinished();
             return true;
         }
+
         return false;
     }
 
@@ -92,6 +104,9 @@ public class TicTacToe {
         And in the Project Description provided this method is not intended to be static, hence we changed this method to non-static by removing the keyword.
     */
     public int isGameFinished() { 
+
+        // Task 2b: Implement game-ending conditions and detect the winner or a draw.
+        
     		/*
                 Description of important variables and methods that might come in handy while writing code for Task 2b!
 
