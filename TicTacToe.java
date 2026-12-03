@@ -22,7 +22,7 @@ public class TicTacToe {
     private final int[] board = new int[9];
     private boolean gameOver;
     private int currentPlayer = PLAYER_X;
-    private int movesPlayed;
+    private int movesPlayed = 0;
     private boolean computerEnabled;
     private final Board view;
     private final ComputerPlayer computer = new ComputerPlayer();
@@ -31,8 +31,52 @@ public class TicTacToe {
      * Realize a move
      */
     public boolean makeMove(int position) {
-        // TODO Task 2a and 3
-    		view.setCell(position, currentPlayer);
+        // Task 2: Implement Condition to make a move on the board
+
+        /*
+            Description of important variables and methods that might come in handy while writing code for Task 2a!
+
+            1. board : An integer array with 9 elements
+                        Stores the actual game state (PLAYER_X, PLAYER_O or EMPTY).
+                        Unlike cells in Board.java, this array represents the underlying game data.
+
+            2. position : Represents the index of the cell clicked by the player.
+                            We use this position to access the corresponding element in the board array.
+
+            3. EMPTY : A constant variable defined in TicTacToe.java.
+                        Used to determine whether the selected cell is available for a move.
+
+            4. gameOver : A boolean variable which tells us whether the game has already ended.
+                            A move should not be executed if its value is true.
+
+            5. currentPlayer : Stores the player whose turn it currently is (PLAYER_X or PLAYER_O).
+                                Used to determine which player's symbol should be placed on the board.
+
+            6. movesPlayed : Keeps track of the total number of moves made during the game.
+                                This value needs to be updated whenever a valid move is executed.
+
+            7. view.setCell(position, currentPlayer) : Method defined in Board.java which updates the graphical interface
+                                                        by displaying the current player's symbol in the selected cell.
+
+            8. getOpponent(int player) : Method which returns the opponent of the current player.
+                                        Can be used to switch turns after a successful move.
+
+        */
+
+        //checking whether the game has already ended and whether the selected cell is empty and also if the position lies within grid range
+        if(!gameOver && position >=0 && position <=8 && board[position] == EMPTY){
+
+            //Update the underlying game data as well as the graphical interface.
+            board[position] = currentPlayer;            //Updating underlying array (backend-logic)
+            view.setCell(position, currentPlayer);      //Updating GUI array 
+            movesPlayed += 1;
+
+            //switch to the opponent's turn.
+            currentPlayer = getOpponent(currentPlayer); 
+
+            updateTitle(); //Update Title to update the displayed name for the player
+            return true;
+        }
         return false;
     }
 
