@@ -79,7 +79,11 @@ public class TicTacToe {
             //Checking the current game state after executing a valid move.
             int result = isGameFinished();
             if (result != UNDECIDED){
+                //To Draw/Clear a winning line on the board
+                view.repaintWinningLine();
+
                 updateTitle();
+                
                 //Marking the game as finished if a player has won or the game ends in a draw.
                 gameOver = true;
             }else{
@@ -215,7 +219,11 @@ public class TicTacToe {
     public int getOpponent(int player) { 
     		return -player; 
     	}
-
+    
+    /* Adding Public getter for winning position to make it accessable to board.java to draw a line through Winning cordinates */
+    public int[] getWinningPositions() {
+        return winningPositions;
+    }
 
     /** start a new game */
     public void newGame() {
