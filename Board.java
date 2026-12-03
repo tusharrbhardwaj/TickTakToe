@@ -1,7 +1,6 @@
 import java.awt.*;
 import javax.swing.*;
 import javax.swing.border.*;
-
 /** 
  * Represents the game board GUI as a 3x3 grid of buttons 
  * and handles button clicks to execute game moves
@@ -25,7 +24,27 @@ public class Board extends JFrame {
      * Mark a position (cell) with a player (X or O)
      */
     public void setCell(int position, int player) {
-        // TODO Task 1
+        // TASK 1 : Mark a specific cell on the game board with the symbol of the current player (X or O).
+
+        /*
+            Description of important methods and variables that might come in handy while writing code for Task !
+
+            1. cells : A 9-element array
+                        To determine the current cell on which the player clicked, we can use array traversing (cells[position]) 
+                        as we got "position" as the parameter to this method.
+
+            2. Player variables : PLAYER_O & PLAYER_X (As defined in TicTacToe.java by profesor)
+                        We use the same variable (TicTacToe.PLAYER_O) to avoid redundency of variables.
+
+            3. setLabel : method of the button class used to set the label of a field button
+                        We accessed button through cells (decsribed in 1) to change their label according to player using conditional statements.
+        */
+        if (player == TicTacToe.PLAYER_O){
+            cells[position].setLabel("O");
+        }
+        else if (player == TicTacToe.PLAYER_X){
+            cells[position].setLabel(("X"));
+        }
     }
     
     /******************************************************/
