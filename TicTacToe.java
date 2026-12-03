@@ -103,7 +103,15 @@ public class TicTacToe {
             }
 
             updateTitle(); //Update Title to update the displayed name for the player
-            return true;
+
+            if (!gameOver && computerEnabled && currentPlayer == PLAYER_O) {
+             int computer_move = computer.bestMove(this);
+             if (computer_move != -1) {
+             makeMove(computer_move);
+    }
+     }     return true;
+
+            
         }
 
         return false;
