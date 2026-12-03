@@ -127,6 +127,11 @@ public class Board extends JFrame {
         load.addActionListener(e -> chooseFile(true));
         controls.add(restart);
         controls.add(mode);
+        
+        //Adding save & load button to displaye player
+        controls.add(save);
+        controls.add(load);
+        
         root.add(controls, BorderLayout.SOUTH);
         setMinimumSize(new Dimension(380, 500));
         setSize(490, 610);
